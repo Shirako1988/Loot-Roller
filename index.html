@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8"/>
   <meta name="viewport" content="width=device-width,initial-scale=1"/>
-  <title>D&D Loot-Generator v23</title>
+  <title>D&D Loot-Generator v24</title>
   <style>
     :root{--bg:#071027;--card:#081226;--accent:#7dd3fc;--accent2:#60a5fa;--muted:#94a3b8;--line:rgba(255,255,255,.07);--soft:rgba(255,255,255,.035);color-scheme:dark}
     html,body{height:100%;min-height:100vh}
@@ -111,7 +111,7 @@
   </style>
 </head>
 <body>
-  <h1>D&D Loot-Generator v23</h1>
+  <h1>D&D Loot-Generator v24</h1>
   <div class="app">
     <div class="left-column">
       <div class="panel main-panel">
@@ -393,10 +393,14 @@
       {name:'Longbow',category:'Martial Ranged Weapons',valueGp:50,weightLb:2,notes:''},
       {name:'Net',category:'Martial Ranged Weapons',valueGp:1,weightLb:3,notes:''},
 
-      {name:'Arrows (20)',category:'Ammunition',valueGp:1,weightLb:1,notes:''},
-      {name:'Blowgun Needles (50)',category:'Ammunition',valueGp:1,weightLb:1,notes:''},
-      {name:'Crossbow Bolts (20)',category:'Ammunition',valueGp:1,weightLb:1.5,notes:''},
-      {name:'Sling Bullets (20)',category:'Ammunition',valueGp:.04,weightLb:1.5,notes:'4 cp'},
+      {name:'Arrow',category:'Ammunition',valueGp:.05,weightLb:.05,notes:'single piece; 20 arrows = 1 GP, 1 lb'},
+      {name:'Blowgun Needle',category:'Ammunition',valueGp:.02,weightLb:.02,notes:'single piece; 50 needles = 1 GP, 1 lb'},
+      {name:'Crossbow Bolt',category:'Ammunition',valueGp:.05,weightLb:.075,notes:'single piece; 20 bolts = 1 GP, 1.5 lb'},
+      {name:'Sling Bullet',category:'Ammunition',valueGp:.002,weightLb:.075,notes:'single piece; 20 bullets = 4 CP, 1.5 lb'},
+      {name:'Arrows (20)',category:'Ammunition',valueGp:1,weightLb:1,notes:'bundle'},
+      {name:'Blowgun Needles (50)',category:'Ammunition',valueGp:1,weightLb:1,notes:'bundle'},
+      {name:'Crossbow Bolts (20)',category:'Ammunition',valueGp:1,weightLb:1.5,notes:'bundle'},
+      {name:'Sling Bullets (20)',category:'Ammunition',valueGp:.04,weightLb:1.5,notes:'4 cp, bundle'},
 
       {name:'Yklwa',category:'Setting-Specific Weapons',valueGp:1,weightLb:3,notes:'Tomb of Annihilation'},
       {name:'Hoopak',category:'Setting-Specific Weapons',valueGp:1,weightLb:2,notes:'Dragonlance'},
@@ -415,7 +419,7 @@
     equipmentCatalog.forEach(eq=>addEquipmentAlias(eq.name,eq.name));
     [
       ['padded','Padded Armor'],['leather','Leather Armor'],['leather armor','Leather Armor'],['studded leather','Studded Leather Armor'],['studded leather armor','Studded Leather Armor'],['hide','Hide Armor'],['hide armor','Hide Armor'],['chain shirt','Chain Shirt'],['scale mail','Scale Mail'],['spiked armor','Spiked Armor'],['breastplate','Breastplate'],['half plate','Half Plate'],['ring mail','Ring Mail'],['chain mail','Chain Mail'],['splint','Splint Armor'],['splint armor','Splint Armor'],['plate','Plate Armor'],['plate armor','Plate Armor'],['shield','Shield'],
-      ['crossbow light','Light Crossbow'],['light crossbow','Light Crossbow'],['crossbow hand','Hand Crossbow'],['hand crossbow','Hand Crossbow'],['crossbow heavy','Heavy Crossbow'],['heavy crossbow','Heavy Crossbow'],['arrows','Arrows (20)'],['arrow','Arrows (20)'],['bolts','Crossbow Bolts (20)'],['crossbow bolts','Crossbow Bolts (20)'],['sling bullets','Sling Bullets (20)'],['blowgun needles','Blowgun Needles (50)'],
+      ['crossbow light','Light Crossbow'],['light crossbow','Light Crossbow'],['crossbow hand','Hand Crossbow'],['hand crossbow','Hand Crossbow'],['crossbow heavy','Heavy Crossbow'],['heavy crossbow','Heavy Crossbow'],['arrows','Arrow'],['arrow','Arrow'],['bolts','Crossbow Bolt'],['bolt','Crossbow Bolt'],['crossbow bolts','Crossbow Bolt'],['crossbow bolt','Crossbow Bolt'],['sling bullets','Sling Bullet'],['sling bullet','Sling Bullet'],['blowgun needles','Blowgun Needle'],['blowgun needle','Blowgun Needle'],
       ['short sword','Shortsword'],['shortsword','Shortsword'],['long sword','Longsword'],['longsword','Longsword'],['war pick','War Pick'],['light hammer','Light Hammer'],['double bladed scimitar','Double-Bladed Scimitar']
     ].forEach(([a,n])=>addEquipmentAlias(a,n));
 
@@ -505,13 +509,29 @@
       });
     }
     function inferAmmunition(map){
-      if(map.has('Shortbow')||map.has('Longbow'))addFoundItem(map,equipmentByName['Arrows (20)'],'1','ammo suggestion');
-      if(map.has('Light Crossbow')||map.has('Hand Crossbow')||map.has('Heavy Crossbow'))addFoundItem(map,equipmentByName['Crossbow Bolts (20)'],'1','ammo suggestion');
-      if(map.has('Sling'))addFoundItem(map,equipmentByName['Sling Bullets (20)'],'1','ammo suggestion');
-      if(map.has('Blowgun'))addFoundItem(map,equipmentByName['Blowgun Needles (50)'],'1','ammo suggestion');
+      if(map.has('Shortbow')||map.has('Longbow'))addFoundItem(map,equipmentByName['Arrow'],'10','ammo suggestion');
+      if(map.has('Light Crossbow')||map.has('Hand Crossbow')||map.has('Heavy Crossbow'))addFoundItem(map,equipmentByName['Crossbow Bolt'],'10','ammo suggestion');
+      if(map.has('Sling'))addFoundItem(map,equipmentByName['Sling Bullet'],'10','ammo suggestion');
+      if(map.has('Blowgun'))addFoundItem(map,equipmentByName['Blowgun Needle'],'10','ammo suggestion');
+    }
+    const ammoBundleToSingle={
+      'Arrows (20)':{item:'Arrow',qty:'10'},
+      'Crossbow Bolts (20)':{item:'Crossbow Bolt',qty:'10'},
+      'Sling Bullets (20)':{item:'Sling Bullet',qty:'10'},
+      'Blowgun Needles (50)':{item:'Blowgun Needle',qty:'10'}
+    };
+    function normalizeMonsterItemRecord(it){
+      const rec={...(it||{})};
+      const ammo=ammoBundleToSingle[rec.item];
+      if(ammo){
+        rec.item=ammo.item;
+        // Old monster databases stored one ammo bundle. For monster loot, use 10 single pieces per creature.
+        if(!rec.qty||String(rec.qty)==='1')rec.qty=ammo.qty;
+      }
+      return rec;
     }
     function sanitizeMonsterItems(items){
-      const list=(items||[]).filter(it=>it&&equipmentByName[it.item]);
+      const list=(items||[]).map(normalizeMonsterItemRecord).filter(it=>it&&equipmentByName[it.item]);
       const has=item=>list.some(it=>it.item===item);
 
       // Repair old cached/imported databases that were built with substring matching.
@@ -535,14 +555,14 @@
     const starterMonsterDatabase=[
       {name:'Aarakocra',source:'MM',size:'Medium',type:'humanoid',cr:'1/4',crBand:'0-4',items:[{item:'Javelin',qty:'1',why:'starter'}]},
       {name:'Acolyte',source:'MM',size:'Medium',type:'humanoid',cr:'1/4',crBand:'0-4',items:[{item:'Club',qty:'1',why:'starter'}]},
-      {name:'Bandit',source:'MM',size:'Medium',type:'humanoid',cr:'1/8',crBand:'0-4',items:[{item:'Scimitar',qty:'1',why:'starter'},{item:'Light Crossbow',qty:'1',why:'starter'},{item:'Crossbow Bolts (20)',qty:'1',why:'starter'},{item:'Leather Armor',qty:'1',why:'starter'}]},
+      {name:'Bandit',source:'MM',size:'Medium',type:'humanoid',cr:'1/8',crBand:'0-4',items:[{item:'Scimitar',qty:'1',why:'starter'},{item:'Light Crossbow',qty:'1',why:'starter'},{item:'Crossbow Bolt',qty:'10',why:'starter'},{item:'Leather Armor',qty:'1',why:'starter'}]},
       {name:'Cultist',source:'MM',size:'Medium',type:'humanoid',cr:'1/8',crBand:'0-4',items:[{item:'Scimitar',qty:'1',why:'starter'},{item:'Leather Armor',qty:'1',why:'starter'}]},
-      {name:'Goblin',source:'MM',size:'Small',type:'humanoid',cr:'1/4',crBand:'0-4',items:[{item:'Scimitar',qty:'1',why:'starter'},{item:'Shortbow',qty:'1',why:'starter'},{item:'Arrows (20)',qty:'1',why:'starter'},{item:'Leather Armor',qty:'1',why:'starter'},{item:'Shield',qty:'1',why:'starter'}]},
+      {name:'Goblin',source:'MM',size:'Small',type:'humanoid',cr:'1/4',crBand:'0-4',items:[{item:'Scimitar',qty:'1',why:'starter'},{item:'Shortbow',qty:'1',why:'starter'},{item:'Arrow',qty:'10',why:'starter'},{item:'Leather Armor',qty:'1',why:'starter'},{item:'Shield',qty:'1',why:'starter'}]},
       {name:'Guard',source:'MM',size:'Medium',type:'humanoid',cr:'1/8',crBand:'0-4',items:[{item:'Spear',qty:'1',why:'starter'},{item:'Chain Shirt',qty:'1',why:'starter'},{item:'Shield',qty:'1',why:'starter'}]},
-      {name:'Hobgoblin',source:'MM',size:'Medium',type:'humanoid',cr:'1/2',crBand:'0-4',items:[{item:'Longsword',qty:'1',why:'starter'},{item:'Longbow',qty:'1',why:'starter'},{item:'Arrows (20)',qty:'1',why:'starter'},{item:'Chain Mail',qty:'1',why:'starter'},{item:'Shield',qty:'1',why:'starter'}]},
-      {name:'Knight',source:'MM',size:'Medium',type:'humanoid',cr:'3',crBand:'0-4',items:[{item:'Greatsword',qty:'1',why:'starter'},{item:'Heavy Crossbow',qty:'1',why:'starter'},{item:'Crossbow Bolts (20)',qty:'1',why:'starter'},{item:'Plate Armor',qty:'1',why:'starter'}]},
+      {name:'Hobgoblin',source:'MM',size:'Medium',type:'humanoid',cr:'1/2',crBand:'0-4',items:[{item:'Longsword',qty:'1',why:'starter'},{item:'Longbow',qty:'1',why:'starter'},{item:'Arrow',qty:'10',why:'starter'},{item:'Chain Mail',qty:'1',why:'starter'},{item:'Shield',qty:'1',why:'starter'}]},
+      {name:'Knight',source:'MM',size:'Medium',type:'humanoid',cr:'3',crBand:'0-4',items:[{item:'Greatsword',qty:'1',why:'starter'},{item:'Heavy Crossbow',qty:'1',why:'starter'},{item:'Crossbow Bolt',qty:'10',why:'starter'},{item:'Plate Armor',qty:'1',why:'starter'}]},
       {name:'Orc',source:'MM',size:'Medium',type:'humanoid',cr:'1/2',crBand:'0-4',items:[{item:'Greataxe',qty:'1',why:'starter'},{item:'Javelin',qty:'1',why:'starter'},{item:'Hide Armor',qty:'1',why:'starter'}]},
-      {name:'Skeleton',source:'MM',size:'Medium',type:'undead',cr:'1/4',crBand:'0-4',items:[{item:'Shortsword',qty:'1',why:'starter'},{item:'Shortbow',qty:'1',why:'starter'},{item:'Arrows (20)',qty:'1',why:'starter'}]},
+      {name:'Skeleton',source:'MM',size:'Medium',type:'undead',cr:'1/4',crBand:'0-4',items:[{item:'Shortsword',qty:'1',why:'starter'},{item:'Shortbow',qty:'1',why:'starter'},{item:'Arrow',qty:'10',why:'starter'}]},
       {name:'Vampire',source:'MM',size:'Medium',type:'undead',cr:'13',crBand:'11-16',items:[]},
       {name:'Vampire Spawn',source:'MM',size:'Medium',type:'undead',cr:'5',crBand:'5-10',items:[]},
       {name:'Zombie',source:'MM',size:'Medium',type:'undead',cr:'1/4',crBand:'0-4',items:[]}
@@ -799,18 +819,19 @@
       };
       let text=`Loot: ${count}× ${name} (${size}, ${cr})\n`;
       text+=`\nEquipment:\n`;
-      if(!equipmentResults.length){
+      const eqMap=new Map();
+      equipmentResults.forEach(res=>{
+        qualityOrder.forEach(q=>{
+          if(q==='Destroyed')return;
+          const pq=res.perQuality[q];
+          if(!pq||pq.count<=0)return;
+          const key=`${res.item.name}|${q}`;
+          addAggregate(eqMap,key,{name:res.item.name,quality:q,count:pq.count,valueGp:pq.valueGp,weightLb:pq.weightLb});
+        });
+      });
+      if(!eqMap.size){
         text+='- nichts\n';
       }else{
-        const eqMap=new Map();
-        equipmentResults.forEach(res=>{
-          qualityOrder.forEach(q=>{
-            const pq=res.perQuality[q];
-            if(!pq||pq.count<=0)return;
-            const key=`${res.item.name}|${q}`;
-            addAggregate(eqMap,key,{name:res.item.name,quality:q,count:pq.count,valueGp:pq.valueGp,weightLb:pq.weightLb});
-          });
-        });
         [...eqMap.values()].forEach(e=>{
           text+=fmtStackLine(e.count,e.name,`(${e.quality})`,e.valueGp,e.weightLb);
         });
