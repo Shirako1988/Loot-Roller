@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8"/>
   <meta name="viewport" content="width=device-width,initial-scale=1"/>
-  <title>D&D Loot-Generator v24</title>
+  <title>D&D Loot-Generator v28</title>
   <style>
     :root{--bg:#071027;--card:#081226;--accent:#7dd3fc;--accent2:#60a5fa;--muted:#94a3b8;--line:rgba(255,255,255,.07);--soft:rgba(255,255,255,.035);color-scheme:dark}
     html,body{height:100%;min-height:100vh}
@@ -111,7 +111,7 @@
   </style>
 </head>
 <body>
-  <h1>D&D Loot-Generator v24</h1>
+  <h1>D&D Loot-Generator v28</h1>
   <div class="app">
     <div class="left-column">
       <div class="panel main-panel">
@@ -171,6 +171,10 @@
 
         <div class="form-group">
           <label>Zusatzloot</label>
+          <label class="muted" style="display:flex;align-items:center;gap:8px;margin:0 0 8px 0;font-weight:500">
+            <input id="includeCoins" type="checkbox" checked style="width:auto"/>
+            Münzen würfeln, falls die Kreatur normalerweise Schatz mit sich führt
+          </label>
           <label class="muted" style="display:flex;align-items:center;gap:8px;margin:0;font-weight:500">
             <input id="includeTrinkets" type="checkbox" checked style="width:auto"/>
             ThievesGuild-Trinkets pro Kreatur mitwürfeln, falls vorhanden
@@ -195,7 +199,7 @@
         </div>
 
         <footer>
-          Bekannte Waffen, Munition, Rüstungen und Schild füllen Basiswert und Gewicht automatisch. Monster können Größe, CR, erkannte Ausrüstung und passende Harvesting-Daten automatisch setzen. Custom Items bleiben möglich. Der Harvesting-Tab nutzt die eingebettete ThievesGuild-Harvest-Liste. Trinkets werden aus der eingebetteten ThievesGuild-Trinket-Liste direkt in den normalen Loot-Roll integriert.
+          Bekannte Waffen, Munition, Rüstungen und Schild füllen Basiswert und Gewicht automatisch. Monster können Größe, CR, erkannte Ausrüstung, Münzloot-Flag und passende Harvesting-Daten automatisch setzen. Custom Items bleiben möglich. Der Harvesting-Tab nutzt die eingebettete ThievesGuild-Harvest-Liste. Trinkets werden aus der eingebetteten ThievesGuild-Trinket-Liste direkt in den normalen Loot-Roll integriert.
         </footer>
       </div>
 
@@ -414,6 +418,20 @@
     const MONSTER_DB_KEY='monsterDbCompactV6';
 
     function normalizeLookup(s){return String(s||'').toLowerCase().replace(/&/g,' and ').replace(/\([^)]*\)/g,' ').replace(/\{@[^}]+\}/g,' ').replace(/[^a-z0-9]+/g,' ').trim();}
+    const NO_COIN_LOOT_NAMES=["Aarakocra Simulacrum","Aboleth","Abominable Yeti","Adult Kruthik","Adult Oblex","Air Elemental","Air Elemental Myrmidon","Alkilith","Allip","Allosaurus","Alpaca","Amnizu","Ancient Sea Serpent","Angry Sorrowsworn","Animated Armor","Animated Breath","Ankheg","Ankylosaurus","Anteater","Antelope","Ape","Arabian Wolf","Armadillo","Astral Dreadnought","Auroch","Awakened White Moose","Axe Beak","Baboon","Badger","Balhannoth","Banderhobb","Banshee","Barghest","Basilisk","Bat","Beast of the Land","Beast of the Sea","Beast of the Sky","Beaver","Behir","Beholder","Beholder Zombie","Bestial Spirit","Bison","Black Abishai","Black Bear","Black Pudding","Blindcoil Snake","Blood Hawk","Blue Abishai","Blue Slaad","Boar","Bodak","Bone Naga (Guardian)","Brontosaurus","Bronze Scout","Brown Bear","Brown Scavver","Bulette","Bull Shark","Burrowhide Boar","Camel","Campestri","Canoloth","Capybara","Carrion Crawler","Cat","Catoblepas","Cave Bear","Cave Fisher","Chameleon","Cheetah","Chicken","Chimera","Chimeric Baboon","Chimeric Cat","Chimeric Fox","Chimeric Hare","Chimeric Rat","Chimeric Weasel","Chimpanzee","Choker","Chuul","Chwinga","Clay Golem","Cloaker","Cloud Giant Destiny Gambler","Cloud Giant Noble","Cloud Giant of Evil Air","Cockatrice","Constrictor Snake","Corpse Flower","Cosmic Horror","Couatl","Cow","Coyote","Crab","Crane","Cranium Rat","Crawling Claw","Crocodile","Crow","Darkmantle","Deadstone Cleft Stone Giant","Death Dog","Death Giant Reaper","Death Giant Shrouded One","Death Kiss","Death Slaad","Death Tyrant","Deep Rothé","Deepburrow Hog","Deer","Deinonychus","Demilich","Desert Hedgehog","Desert Mouse","Dimetrodon","Dire Wolf","Displacer Beast","Dolphin","Dolphin Delighter","Doppelganger","Dracohydra","Draconic Shard","Draegloth","Draft Horse","Dragon Turtle","Dragonblood Ooze","Dragonbone Golem","Dragonnel","Drider","Dryad","Dust Mephit","Eagle","Earth Elemental","Earth Elemental Myrmidon","Egg Hunter Adult","Egg Hunter Hatchling","Eidolon","Eland","Elder Giant Lizard","Elder Oblex","Elder Tempest","Elephant","Elk","Ettercap","Eyedrake","Faerie Dragon (Blue)","Faerie Dragon (Green)","Faerie Dragon (Orange)","Faerie Dragon (Red)","Faerie Dragon (Yellow)","Female Steeder","Fennec Fox","Field Mouse","Fire Elemental","Fire Elemental Myrmidon","Fire Giant Forgecaller","Fire Giant of Evil Fire","Fire Giant Royal Headsman","Fire Giant Servant","Fire Snake","Fish","Flail Snail","Flameskull","Flesh Golem","Flumph","Flying Monkey","Flying Snake","Flying Sword","Fox","Frog","Froghemoth","Frost Giant Ice Shaper","Frost Giant of Evil Water","Frost Giant Servant","Frost Giant Skeleton","Frost Salamander","Gaj","Galeb Duhr","Gargoyle","Gas Spore","Gauth","Gazer","Gelatinous Cube","Gem Stalker","Ghost","Ghost Dragon","Giant Ape","Giant Badger","Giant Bat","Giant Boar","Giant Canary","Giant Centipede","Giant Constrictor Snake","Giant Coral Snake","Giant Crab","Giant Crayfish","Giant Crocodile","Giant Dragonfly","Giant Eagle","Giant Elk","Giant Fire Beetle","Giant Fly","Giant Frog","Giant Goat","Giant Hyena","Giant Insect","Giant Jungle Beetle","Giant Lightning Eel","Giant Lizard","Giant Mosquito","Giant Octopus","Giant Owl","Giant Poisonous Snake","Giant Rat","Giant Raven","Giant Sand Beetle","Giant Scorpion","Giant Sea Eel","Giant Sea Horse","Giant Shark","Giant Snail","Giant Snapping Turtle","Giant Space Hamster","Giant Spider","Giant Strider","Giant Subterranean Lizard","Giant Swan","Giant Toad","Giant Vulture","Giant Walrus","Giant Wasp","Giant Weasel","Giant Wolf Spider","Gibbering Mouther","Girallon","Goat","Gorgon","Gray Ooze","Gray Render","Gray Scavver","Gray Slaad","Great White Shark","Green Abishai","Green Slaad","Grell","Grick","Grick Alpha","Griffon","Grimlock","Guard Drake","Guardian Naga","Guthash","Hadrosaurus","Hammerhead Shark","Hare","Hawk","Hell Hound","Hellfire Engine","Helmed Horror","Hippo","Hippogriff","Hoard Mimic","Hoard Scarab","Hollow Dragon","Homunculus","Hook Horror","Howler","Huge Giant Crab","Huge Polar Bear","Hulking Crab","Hungry Sorrowsworn","Hunter Shark","Hydra","Hyena","Hyrax","Ibex","Ice Mephit","Ice Spider","Ice Spider Queen","Icewind Kobold","Icewind Kobold Zombie","Intellect Devourer","Invisible Stalker","Iron Cobra","Iron Golem","Jabberwock","Jackal","Jaguar","Jammer Leech","Ki-rin","Killer Whale","Kindori","Knucklehead Trout","Kobold Elite","Kobold Vampire Spawn","Kraken","Kruthik Hive Lord","Leucrotta","Leviathan","Lion","Liondrake","Living Doll","Lizard","Lonely Sorrowsworn","Lost Sorrowsworn","Lynx","Magma Mephit","Magmin","Mako Shark","Male Steeder","Mammoth","Manticore","Marut","Mastiff","Meenlock","Meerkat","Megapede","Merrow","Metallic Peacekeeper","Metallic Warbler","Mimic","Mindwitness","Minotaur Skeleton","Mongoose","Moose","Mountain Goat","Mud Mephit","Mule","Murder Comet","Needle Blight","Neh-thalggu","Neothelid","Night Scavver","Nightmare","Nightwalker","Nothic","Nupperibo","Oaken Bolter","Oblex Spawn","Ochre Jelly","Octopus","Ogre Zombie","Oryx","Ostrich","Otter","Otyugh","Owl","Owlbear","Ox","Panther","Parrot","Pegasus","Peryton","Phase Spider","Pheasant","Phoenix","Piercer","Pig","Pixie","Plesiosaurus","Poison Dart Frog","Poisonous Snake","Polar Bear","Pollenella the Honeybee","Pony","Porcupine","Prairie Dog","Pseudodragon","Pteranodon","Puma","Purple Worm","Quaggoth","Quasit","Quetzalcoatlus","Quipper","Raccoon","Rat","Rattlesnake","Raven","Red Abishai","Red Slaad","Reef Shark","Reindeer","Remorhaz","Retriever","Rhinoceros","Riding Horse","Roc","Roper","Rothé","Rug of Smothering","Rust Monster","Rutterkin","Saber-Toothed Tiger","Sahuagin Hatchling Swarm","Salamander","Sand Cat","Scarecrow","Scorpion","Sea Horse","Seal","Shadow","Shadow Demon","Shadow Mastiff","Shadow Mastiff Alpha","Shambling Mound","Sheep","Shield Guardian","Shrieker","Skeleton","Skulk","Skunk","Slaad Tadpole","Slithering Tracker","Sloth","Small Bird","Smoke Mephit","Snow Leopard","Space Eel","Space Guppy","Space Hamster","Space Mollymawk","Space Swine","Spectator","Specter","Sperm Whale","Spider","Spirit Naga","Spotted Lion","Squirrel","Starlight Apparition","Steam Mephit","Steel Predator","Stegosaurus","Stench Kow","Stirge","Stone Cursed","Stone Defender","Stone Giant of Evil Earth","Stone Giant Rockspeaker","Stone Golem","Storm Giant Tempest Caller","Swarm of Bats","Swarm of Beetles","Swarm of Campestris","Swarm of Centipedes","Swarm of Cranium Rats","Swarm of Hoard Scarabs","Swarm of Insects","Swarm of Poisonous Snakes","Swarm of Quippers","Swarm of Rats","Swarm of Ravens","Swarm of Rot Grubs","Swarm of Spiders","Swarm of Wasps","Sword Wraith Commander","Sword Wraith Warrior","Tamarin","Tapir","Tarrasque","Thorny Vegepygmy","Tiger","Titanothere","Trapper","Treant","Tressym","Triceratops","Turkey","Twig Blight","Tyrannosaurus Rex","Umber Hulk","Underhare","Unicorn","Vampiric Mist","Vargouille","Vegepygmy","Vegepygmy Chief","Velociraptor","Vine Blight","Violet Fungus","Void Scavver","Vulture","Warhorse","Warhorse Skeleton","Water Elemental","Water Elemental Myrmidon","Water Weird","Weasel","White Abishai","Wild Dog","Wildebeest","Will-o'-Wisp","Winter Wolf","Wolf","Wolverine","Wood Woad","Worg","Wraith","Wretched Sorrowsworn","Wyvern","Xorn","Yak","Yeth Hound","Yeti","Yochlol","Young Cloud Giant","Young Fire Giant","Young Frost Giant","Young Kruthik","Young Remorhaz","Young Sea Serpent","Young Winter Wolf","Zaratan","Zebra","Zombie"];
+    const NO_COIN_LOOT_SET=new Set(NO_COIN_LOOT_NAMES.map(normalizeLookup));
+    function carriesCoinsByName(name){
+      const key=normalizeLookup(name);
+      if(!key)return true;
+      return !NO_COIN_LOOT_SET.has(key);
+    }
+    function setCoinCheckboxForName(name){
+      const cb=document.getElementById('includeCoins');
+      if(!cb)return true;
+      const carries=carriesCoinsByName(name);
+      cb.checked=!!carries;
+      return carries;
+    }
     const equipmentAlias=new Map();
     function addEquipmentAlias(aliasName,equipmentName){const eq=equipmentByName[equipmentName];if(eq)equipmentAlias.set(normalizeLookup(aliasName),eq);}    
     equipmentCatalog.forEach(eq=>addEquipmentAlias(eq.name,eq.name));
@@ -646,9 +664,11 @@
       setItemsFromMonster(effectiveItems);
       const h=loadHarvestForName(mon.name,true);
       const t=findTrinketEntry(mon.name);
+      const carriesCoins=setCoinCheckboxForName(mon.name);
       const harvestNote=h?` Harvesting: ${h.harvest.length} Einträge gefunden.`:' Harvesting: kein passender Eintrag gefunden.';
       const trinketNote=t?` Trinkets: ${t.trinkets.length} Einträge gefunden.`:' Trinkets: keine Tabelle gefunden.';
-      setMonsterStatus(`${mon.name}${mon.source?` (${mon.source})`:''} geladen: ${mon.size}, ${mon.type||'type unknown'}, CR ${mon.cr}. Erkannte Items: ${effectiveItems.map(i=>i.item).join(', ')||'keine'}.${harvestNote}${trinketNote}`);
+      const coinNote=carriesCoins?' Münzen: normal.':' Münzen: diese Kreatur führt normalerweise keine Münzen mit sich.';
+      setMonsterStatus(`${mon.name}${mon.source?` (${mon.source})`:''} geladen: ${mon.size}, ${mon.type||'type unknown'}, CR ${mon.cr}. Erkannte Items: ${effectiveItems.map(i=>i.item).join(', ')||'keine'}.${harvestNote}${trinketNote}${coinNote}`);
     }
     function importBestiaryPayload(payload){
       const arr=Array.isArray(payload)?payload:(payload.monster||payload.monsters||[]);
@@ -810,7 +830,7 @@
         cur.weightLb+=entry.weightLb||0;
       }
     }
-    function buildCompactLootCopy({name,count,size,cr,equipmentResults,trinketResults,totalCoins,includeTrinkets}){
+    function buildCompactLootCopy({name,count,size,cr,equipmentResults,trinketResults,totalCoins,includeTrinkets,includeCoins}){
       const fmtStackLine=(count,name,suffix,valueGp,weightLb)=>{
         const eachValue=count>0?valueGp/count:0;
         const eachWeight=count>0?weightLb/count:0;
@@ -854,7 +874,9 @@
           });
         }
       }
-      text+=`\nMünzen:\n- ${formatCoinLine(totalCoins)}\n`;
+      text+=`\nMünzen:\n`;
+      if(!includeCoins)text+='- Diese Kreatur führt keine Münzen mit sich.\n';
+      else text+=`- ${formatCoinLine(totalCoins)}\n`;
       return text.trim();
     }
 
@@ -1238,6 +1260,7 @@
           noSkillMap.get(key).count+=count;
         });
         text+=`DC ${h.dc||'—'} | ${h.item||'—'} | ${h.value||'—'} | ${h.weight||'—'} | Ablauf: ${h.expire||'—'} | Crafting: ${h.craftingClean||'—'}${hasCheck?` | ${successQty}/${count} Kreaturen`:''}\n`;
+        if(h.description)text+=`  Beschreibung: ${String(h.description).replace(/\s+/g,' ').trim()}\n`;
       });
       if(noSkillMap.size){
         text+='\nNo Skill Check Required:\n';
@@ -1255,7 +1278,7 @@
 
 
     /* ---------- Chest Loot ---------- */
-    const CHEST_SETTINGS_KEY='chestLootSettingsV5';
+    const CHEST_SETTINGS_KEY='chestLootSettingsV6';
     const chestLevelOrder=['1-4','5-8','9-12','13-16','17-20'];
     const chestTypeLabels={small:'Kleiner Loot',large:'Großer Loot',boss:'Boss Loot'};
     const chestMinorBaseIndex={'1-4':0,'5-8':1,'9-12':2,'13-16':3,'17-20':4};
@@ -1324,11 +1347,14 @@
     function weightedPick(obj){
       const entries=Object.entries(obj).map(([key,val])=>({key,weight:Math.max(0,Number(val)||0)})).filter(e=>e.weight>0);
       const total=entries.reduce((a,e)=>a+e.weight,0);
-      if(!entries.length||total<=0)return{key:'none',roll:0,total:0};
-      const roll=randInt(1,total);
+      if(!entries.length||total<=0)return{key:'none',roll:0,total:0,displayRoll:0,displayTotal:100};
+      // Internally use proportional weights, but always expose the roll as a d100-style result.
+      // This prevents confusing labels like "d12.1" if a custom chance row does not sum to 100.
+      const raw=Math.random()*total;
+      const displayRoll=Math.min(100,Math.max(1,Math.floor(raw/total*100)+1));
       let acc=0;
-      for(const e of entries){acc+=e.weight;if(roll<=acc)return{key:e.key,roll,total};}
-      return{key:entries[entries.length-1].key,roll,total};
+      for(const e of entries){acc+=e.weight;if(raw<acc)return{key:e.key,roll:raw,total,displayRoll,displayTotal:100};}
+      return{key:entries[entries.length-1].key,roll:raw,total,displayRoll,displayTotal:100};
     }
     function minorKeyToTable(level,key){
       if(key==='none')return null;
@@ -1378,7 +1404,7 @@
         for(let s=1;s<=minorCfg.slots;s++){
           const pick=weightedPick(minorCfg.chances);
           const table=minorKeyToTable(level,pick.key);
-          const rollLabel=pick.total===100?`d100=${pick.roll}`:`d${pick.total}=${pick.roll}`;
+          const rollLabel=`d100=${pick.displayRoll||pick.roll}`;
           if(table){addTableCount(aggregateTables,table);text+=`  Slot ${s}: ${rollLabel} → ${table}\n`;}
           else text+=`  Slot ${s}: ${rollLabel} → kein besonderer Gegenstand\n`;
         }
@@ -1387,7 +1413,7 @@
           addTableCount(aggregateTables,baseTable);
           text+=`Major/Boss Basis: garantiert → ${baseTable}\n`;
           const majorPick=weightedPick(chestSettings.major[type][level]);
-          const majorRollLabel=majorPick.total===100?`d100=${majorPick.roll}`:`d${majorPick.total}=${majorPick.roll}`;
+          const majorRollLabel=`d100=${majorPick.displayRoll||majorPick.roll}`;
           const majorTables=chestMajorTables[majorPick.key]||[];
           if(majorTables.length){
             majorTables.forEach(t=>addTableCount(aggregateTables,t));
@@ -1395,7 +1421,7 @@
           }else text+=`Major/Boss Bonus: ${majorRollLabel} → kein Bonus-Major\n`;
         }else{
           const majorPick=weightedPick(chestSettings.major[type][level]);
-          const majorRollLabel=majorPick.total===100?`d100=${majorPick.roll}`:`d${majorPick.total}=${majorPick.roll}`;
+          const majorRollLabel=`d100=${majorPick.displayRoll||majorPick.roll}`;
           const majorTables=chestMajorTables[majorPick.key]||[];
           if(majorTables.length){
             majorTables.forEach(t=>addTableCount(aggregateTables,t));
@@ -1515,14 +1541,17 @@
         equipmentResults.push({item:it,perQuality,creatureRolls,totalQty});
       });
 
+      const includeCoins=!!document.getElementById('includeCoins')?.checked;
       const totalCoins={CP:0,SP:0,EP:0,GP:0,PP:0};
       const coinRollDetails=[];
-      for(let c=0;c<count;c++){
-        const coinLoot=generateCoinLoot(cr);
-        coinRollDetails.push({creature:c+1,roll:coinLoot.roll,coins:coinLoot.coinResults,details:coinLoot.rollDetails});
-        for(const t in coinLoot.coinResults)totalCoins[t]+=coinLoot.coinResults[t];
+      if(includeCoins){
+        for(let c=0;c<count;c++){
+          const coinLoot=generateCoinLoot(cr);
+          coinRollDetails.push({creature:c+1,roll:coinLoot.roll,coins:coinLoot.coinResults,details:coinLoot.rollDetails});
+          for(const t in coinLoot.coinResults)totalCoins[t]+=coinLoot.coinResults[t];
+        }
       }
-      const coinValueGp=coinToGp(totalCoins);
+      const coinValueGp=includeCoins?coinToGp(totalCoins):0;
       const includeTrinkets=!!document.getElementById('includeTrinkets')?.checked;
       const trinketResults=includeTrinkets?rollTrinketsForLoot(name,count):{entry:null,rolls:[],totalValueGp:0,totalWeightLb:0,totalQty:0};
       const trinketValueGp=trinketResults.totalValueGp||0;
@@ -1576,8 +1605,12 @@
       summaryText+='MÜNZEN\n';
       const coinOrder=['PP','GP','EP','SP','CP'];
       let anyCoins=false;
-      coinOrder.forEach(c=>{if(totalCoins[c]>0){anyCoins=true;summaryText+=`${totalCoins[c]} ${c}\n`;}});
-      if(!anyCoins)summaryText+='Keine Münzen\n';
+      if(!includeCoins){
+        summaryText+='Diese Kreatur führt keine Münzen mit sich.\n';
+      }else{
+        coinOrder.forEach(c=>{if(totalCoins[c]>0){anyCoins=true;summaryText+=`${totalCoins[c]} ${c}\n`;}});
+        if(!anyCoins)summaryText+='Keine Münzen\n';
+      }
       summaryText+=`Münzwert: ${money(coinValueGp)}\n\n`;
       summaryText+=`GESAMT\n`;
       summaryText+=`Equipment-Wert: ${money(equipmentValueGp)}\n`;
@@ -1622,14 +1655,18 @@
       }
 
       detailsText+='=== COIN ROLLS ===\n';
-      coinRollDetails.forEach(crd=>{
-        detailsText+=`Kreatur ${crd.creature}: d100=${crd.roll}\n`;
-        crd.details.length?crd.details.forEach(d=>detailsText+=`  ${d.coin}: ${d.times}d${d.sides}×${d.mult} = [${d.rolls.join(',')}] × ${d.mult} = ${d.total}\n`):detailsText+=`  Keine Münzen\n`;
-        detailsText+='\n';
-      });
+      if(!includeCoins){
+        detailsText+='Diese Kreatur führt keine Münzen mit sich.\n\n';
+      }else{
+        coinRollDetails.forEach(crd=>{
+          detailsText+=`Kreatur ${crd.creature}: d100=${crd.roll}\n`;
+          crd.details.length?crd.details.forEach(d=>detailsText+=`  ${d.coin}: ${d.times}d${d.sides}×${d.mult} = [${d.rolls.join(',')}] × ${d.mult} = ${d.total}\n`):detailsText+=`  Keine Münzen\n`;
+          detailsText+='\n';
+        });
+      }
 
       const totals={equipmentValueGp,equipmentWeightLb,coinValueGp,grandValueGp,trinketValueGp,trinketWeightLb,trinketRolled:includeTrinkets};
-      const playerText=buildCompactLootCopy({name,count,size,cr,equipmentResults,trinketResults,totalCoins,includeTrinkets});
+      const playerText=buildCompactLootCopy({name,count,size,cr,equipmentResults,trinketResults,totalCoins,includeTrinkets,includeCoins});
       lastLootPlayerText=playerText;
       const summaryHtml=renderSummaryAsHtml(summaryText,totals);
       document.getElementById('summary').innerHTML=summaryHtml;
@@ -1648,6 +1685,7 @@
       document.getElementById('creatureCount').value='1';
       document.getElementById('creatureCR').value='0-4';
       document.getElementById('creatureSize').value='Medium';
+      document.getElementById('includeCoins').checked=true;
       document.getElementById('includeTrinkets').checked=true;
       itemTypeCount=2;
       renderItemBlocks();
